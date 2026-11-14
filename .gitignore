@@ -28,3 +28,4 @@ scripts/probe-*.json
 # Keep the repo root clean: drop throwaway files into archive/ instead.
 archive/*
 !archive/.gitkeep
+dist/

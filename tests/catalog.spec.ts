@@ -123,7 +123,8 @@ describe('isComposerChatModel', () => {
 })
 
 describe('preferredXaiOAuthModelFrom', () => {
-  it('prefers grok-4.6 over grok-4.5', () => {
-    expect(preferredXaiOAuthModelFrom([{ id: 'grok-4.5' }, { id: 'grok-4.6' }])).toBe('grok-4.6')
+  it('prefers grok-4.7 over earlier mainline versions', () => {
+    expect(preferredXaiOAuthModelFrom([{ id: 'grok-4.5' }, { id: 'grok-4.6' }, { id: 'grok-4.7' }])).toBe('grok-4.7')
+    expect(preferredXaiOAuthModelFrom([{ id: 'grok-4.5' }, { id: 'grok-4.6' }])).toBe('grok-4.5')
   })
 })

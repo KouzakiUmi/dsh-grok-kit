@@ -8,8 +8,9 @@ import { AttachmentStore, FileAttachmentRef, ImageMediaType } from "@deepseek-ai
 declare const XAI_MODELS_URL = "https://api.x.ai/v1/models";
 type CatalogSource = 'live' | 'cache' | 'fallback';
 /**
- * Hand-written grok-4.6 descriptor. pi-ai's installed xai.json does not ship
- * this id; live listings inherit from grok-4.5 unless this entry is first.
+ * Hand-written grok-4.6 descriptor kept as the authoring template for
+ * mainline ids: live ids that pi-ai's installed xai.json does not ship yet
+ * inherit these xhigh / 500k settings unless an exact entry exists.
  * `asHarnessModels` rewrites `provider` to the harness route.
  */
 declare const GROK_46_MODEL: Model<'openai-responses'>;
@@ -74,6 +75,8 @@ interface ResponseChainRecord {
   updatedAt: number;
   /** Only `stop` may continue. `toolUse` means DSH will send tool results next. */
   stopReason: string;
+  /** Search mode of this exact response, used to reset continuation on mode changes. */
+  backendSearch?: boolean;
 }
 interface ResponseChainStore {
   get(sessionId: string): ResponseChainRecord | undefined;
@@ -117,6 +120,10 @@ declare const XAI_SERVER_X_SEARCH_REJECT_NAMES: readonly ["x_keyword_search", "x
 declare const XAI_BUILTIN_SEARCH_FUNCTION_NAMES: readonly ["web_search", "x_search", "grok_web_search"];
 interface XaiResponsesWrapOptions {
   backendSearch: boolean;
+  /** Undefined preserves the provider default; false explicitly overrides a global on. */
+  resolveBackendSearch?: (sessionId: string) => boolean | undefined;
+  /** Internal: this payload belongs to an explicitly bound session. */
+  backendSearchOverride?: boolean;
   /** When true, wrap the event stream and retry once on HTTP 401. */
   retry401: boolean;
   tokenSource?: XaiOAuthTokenSource;
@@ -254,7 +261,7 @@ declare class XaiOAuthSession {
 }
 //#endregion
 //#region src/adapter.d.ts
-/** Prefer grok-4.6 when the current (live or installed) list has it. */
+/** Prefer the newest mainline model (grok-4.7) the current list has. */
 declare function preferredXaiOAuthModel(models?: readonly {
   id: string;
 }[]): string;
@@ -427,8 +434,8 @@ declare const XAI_OAUTH_ROUTE = "xai-oauth";
 /** Basename of the OAuth document inside the Harness home. */
 declare const XAI_OAUTH_AUTH_FILENAME = ".xai-oauth-auth.json";
 /** Preferred chat model when the live or installed catalog includes it. */
-declare const PREFERRED_XAI_OAUTH_MODEL = "grok-4.6";
-/** Fallback model when the installed pi-ai catalog has no grok-4.6. */
+declare const PREFERRED_XAI_OAUTH_MODEL = "grok-4.7";
+/** Fallback model when the installed pi-ai catalog has no grok-4.7. */
 declare const DEFAULT_XAI_OAUTH_MODEL = "grok-4.5";
 /** Provider idle ceiling used by the composite route. */
 declare const XAI_OAUTH_STREAM_IDLE_TIMEOUT_MS = 300000;

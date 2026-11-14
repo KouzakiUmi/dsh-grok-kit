@@ -2,10 +2,36 @@
 
 ## 未发布 / Unreleased
 
+- 并入上游 v0.2.10–v0.2.12（设置界面刷新、会话级融合搜索接入、依赖安全更新）。
+- Merged upstream v0.2.10–v0.2.12 (settings UI refresh, per-session fused-search integration, dependency security updates).
+- 偏好主线模型更新为 `grok-4.7`（pi-ai 已含完整描述符），视频模型白名单扩至 `grok-imagine-video` / `grok-imagine-video-1.5` / `grok-imagine-video-1.5-lite`。
+- Preferred mainline model updated to `grok-4.7` (full descriptor already in pi-ai); the video model allowlist now accepts `grok-imagine-video`, `grok-imagine-video-1.5` and `grok-imagine-video-1.5-lite`.
 - 宿主目标更新为 Core `0.2.1-alpha.3` / pi-ai `1.2.0`；pi-ai 改为宿主提供的可选 peer，开发依赖单独固定，不再作为插件的直接运行时依赖。移除旧 Provider 强转及已被 Core 移除的空 invariants 服务注册。
 - Target Core `0.2.1-alpha.3` / pi-ai `1.2.0`; pi-ai is now a host-provided optional peer with a separately pinned development dependency, not a direct plugin runtime dependency. Removed the legacy Provider cast and empty registration against Core's removed invariants service.
 - 视频维护清单移至对话页顶部「已生成的视频」标签，设置页仅保留媒体开关；支持按当前账号清除已完成或全部本地任务，不删除附件、不取消上游生成。
 - Moved video maintenance to the conversation's Generated videos tab, leaving media switches in Settings. Clear finished or all local tasks for the signed-in account without deleting attachments or cancelling upstream generation.
+
+## 0.2.12（2026-11-12）
+
+- 更新 Vitest 与 fast-uri，并为三个开发工具依赖定向覆盖 minimatch 11.0.5，修复开发依赖安全问题。运行依赖与功能行为不变。
+- 同步插件版本标识和中英文固定安装示例。
+- Update Vitest and fast-uri, and apply targeted minimatch 11.0.5 overrides for three development tools. Runtime dependencies and behavior are unchanged.
+- Synchronize plugin version identifiers and pinned installation examples in both languages.
+
+## 0.2.11（2026-11-06）
+
+- 使用 DSH 原生设置图标插槽，恢复新版设置侧栏的终端图标，尺寸随宿主调整。
+- Use the native DSH settings icon slot to restore the terminal icon in the updated settings sidebar and follow the host's icon size.
+- 同步请求头中的插件版本号；安装检查从包清单读取预期版本，避免升级后误报版本不符。
+- Synchronize the request User-Agent version and read the expected install-smoke version from the package manifest.
+
+## 0.2.10（2026-11-03）
+
+- 更新账户、模型、搜索、媒体和网络设置界面，改善宽窄窗口、明暗主题及键盘操作。
+- 新增按会话覆盖融合搜索的接入接口；辅助调用不继承对话搜索许可，切换搜索方式时重新回放会话。
+- 锁文件中的 Zod 从 4.6.5 更新至 4.6.7，修复上游资源耗尽漏洞；订阅权限与媒体风险确认不变。
+- Refresh the five-tab settings UI, add per-session fused-search integration, and update the locked Zod version to 4.6.7. Subscription entitlements and media risk confirmations are unchanged.
+>>>>>>> upstream/main
 
 ## 0.2.9（2026-10-22）
 

@@ -1,7 +1,7 @@
 /**
  * xAI Grok kit for DeepSeek Harness: SuperGrok / X Premium OAuth, the
  * `xai-oauth` chat route, optional server-side web/X search fused into the
- * main grok-4.6 request (`backendSearch`; off by default — opt in via config
+ * main Grok chat request (`backendSearch`; off by default — opt in via config
  * or the settings page), optional nested `grok_web_search` / `x_search`,
  * `grok_imagine`, and a per-plugin outbound proxy setting.
  *
@@ -29,6 +29,7 @@ import {
 } from './search.ts'
 import { createFileResponseChainStore } from './response-chain.ts'
 import { XaiOAuthSession } from './session.ts'
+import { SessionSearchPolicy } from './session-search-policy.ts'
 import { XaiOAuthCredentialStore } from './store.ts'
 import { mergePluginOptions, readStoredOptions } from './options.ts'
 import { resolveMediaOptions, type MediaToolKey } from './media-options.ts'
@@ -400,9 +401,12 @@ export function apply(ctx: Context, config: Config): void {
     maxBytes: validVideoMaxBytes(effectiveConfig.videoMaxBytes) ? effectiveConfig.videoMaxBytes : DEFAULT_VIDEO_MAX_BYTES,
   }))
   const { backendSearch, nestedSearchTools } = resolveNestedSearchTools(effectiveConfig)
+  const searchPolicy = new SessionSearchPolicy()
+  ctx.effect(() => () => searchPolicy.dispose(), 'dsh-grok-kit: session search lifecycle')
   const statefulResponses = resolveStatefulResponses(effectiveConfig)
   session.setWrapOptions({
     backendSearch,
+    resolveBackendSearch: sessionId => searchPolicy.resolve(sessionId),
     retry401: true,
     tokenSource: tokens,
     statefulResponses,
@@ -428,6 +432,8 @@ export function apply(ctx: Context, config: Config): void {
       [XAI_OAUTH_ROUTE],
       createXaiOAuthAdapter(session, () => ctx.get('attachments')),
     )
+    // Advertise only after our adapter successfully owns this route.
+    ctx.provide('grokSearchPolicy', searchPolicy)
   }
   ctx.inject(['webServer'], webCtx => registerXaiOAuthAuthRoutes(
     webCtx,

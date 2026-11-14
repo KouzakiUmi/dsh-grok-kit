@@ -35,7 +35,7 @@ Supporting behavior includes an xAI-only proxy, forced refresh and one retry on 
 
 Quota comes from the official billing/settings responses: percentage, period, plan and prepaid balance. A missing REST percentage triggers one gRPC verification. Only a complete, successful response with a valid current period can yield the proto3 implicit zero: 0% used / 100% remaining. Otherwise subscription details remain visible with unknown usage, never unlimited usage. Verification has its own short timeout, so its failure or timeout preserves already-read partial details; the whole-get deadline, cancellation and account checks still apply. Results are cached per account for at most 60 seconds; verified usage does not remain cached beyond its valid period, and the period is rechecked before returning it. An uncached read missing a percentage adds at most one gRPC request, and REST 429 never triggers it. Current-period checks rely on the local clock; clock skew can affect freshness and implicit-zero decisions. Unified billing is identified by the reported flag, not guessed from the plan name. Only the signed-in identity is shown; workspaces and seats are not aggregated. The plugin does not provide Cursor sign-in or integrations for other models or external agents.
 
-**0.2.9** updates the HTTP dependency Undici to `8.12.3`, including upstream security fixes. Features and configuration are unchanged; update the plugin and restart DSH. See [CHANGELOG.md](CHANGELOG.md) for earlier quota-reading and network-settings improvements.
+**0.2.12** updates development and test dependencies to address security advisories in the development toolchain. Apart from version identifiers, runtime dependencies, plugin behavior, and configuration formats are unchanged. Native DSH 0.2.2 settings icons and existing account, search, and media settings are retained.
 
 ## Search in the main model turn
 
@@ -46,6 +46,8 @@ The same model id does not guarantee the same experience across integrations. [x
 **Main-turn search** follows [xAI's server-side Responses search pattern](https://docs.x.ai/developers/tools/web-search), placing `{type:web_search}` and `{type:x_search}` directly on the main Grok request. Lookup occurs inside Think, so the model can use newly found web and X material during the same reasoning turn. This path is off by default (since v0.1.8); enable it from Settings or config.
 
 To let both search systems coexist, DSH's native `web_search` remains in the host tool list but is removed from an xAI payload with fused search enabled, preventing a server-tool name collision. Other model routes can continue using the host search tool normally.
+
+From 0.2.10, integrating plugins can set search on or off for individual sessions, overriding global `backendSearch` in either direction. Unbound DSH sessions keep the global setting. The integrating plugin must support this interface.
 
 > When main-turn search is on, the plugin strips xAI reject stubs such as `x_keyword_search` so DSH does not start another step and reprint the writeup. If those names still appear, treat them as a diagnostic path, not normal UI.
 
@@ -66,12 +68,30 @@ Video results use the same card layout. Image generation, editing, and video are
 
 <br><br>
 
-### Account, models, and proxy
+### Settings: account, search, and media
+
+The settings UI in 0.2.10 has five tabs: Account, Models, Search, Media, and Network.
+
+#### Account and quota
 
 <p align="center">
-  <img src="assets/readme/settings.png" width="620" alt="dsh-grok-kit settings: Grok CLI sign-in, model selection, and xAI-only proxy">
+  <img src="assets/readme/settings-account.png" width="900" alt="Grok Kit Account tab: sign-in status, remaining subscription quota, plan, balance, reset time, and a refresh quota button">
 </p>
-<p align="center"><em>Settings reuses the Grok CLI login, exposes account-visible models, and optionally configures a proxy for xAI only. <code>127.0.0.1</code> in the example is a loopback proxy address.</em></p>
+<p align="center"><em>The account page brings subscription usage and balance together, with a manual quota refresh. The values reflect this account at capture time, not the quota or plan available to every account.</em></p>
+
+#### Search and continuous conversation
+
+<p align="center">
+  <img src="assets/readme/settings-search.png" width="840" alt="Grok Kit Search tab: fused search enabled and continuous conversation disabled, both labeled experimental">
+</p>
+<p align="center"><em>Control Web / X search within the same reply and continuous conversation separately. Both are experimental and off by default; fused search was manually enabled in this screenshot.</em></p>
+
+#### Image and video tools
+
+<p align="center">
+  <img src="assets/readme/settings-media.png" width="840" alt="Grok Kit Media tab: image generation and editing enabled, with the grok_video tool disabled">
+</p>
+<p align="center"><em>The image switch controls generation and editing together and shows both current states; video has its own setting. All media features are experimental and off by default, requiring risk confirmation to enable. Video also requires a DSH restart, and availability depends on account eligibility and service-side restrictions.</em></p>
 
 <br><br>
 
@@ -91,7 +111,7 @@ Desktop and Web have separate plugin installations and activation states. Choose
 ### Desktop app
 
 1. Open the desktop app and select **Plugins → Add plugin** in the sidebar.
-2. Enter `dsh-grok-kit@latest` and install it, or use `dsh-grok-kit@0.2.9` to pin this release.
+2. Enter `dsh-grok-kit@latest` and install it, or use `dsh-grok-kit@0.2.12` to pin this release.
 3. Click **Enable now** when installation finishes. If prompted to restart, fully quit through the application menu or tray **Quit** action, then reopen the app. Closing the window may only hide it.
 4. Check that **Settings → xAI Grok** is available, then sign in with an eligible account.
 
@@ -108,10 +128,10 @@ dsh web
 
 If the Web process is already running, stop it first, then run `dsh web` after installation and refresh the page. The commands below are for Web.
 
-You can also pin version 0.2.9:
+You can also pin version 0.2.12:
 
 ```sh
-dsh plugin --profile web add dsh-grok-kit@0.2.9
+dsh plugin --profile web add dsh-grok-kit@0.2.12
 dsh web
 ```
 
@@ -124,7 +144,7 @@ npx @deepseek-ai/dsh@0.2.1-alpha.3 web
 
 If this profile previously used the GitHub source, first try `dsh plugin --profile web add dsh-grok-kit@latest`. If the source does not switch, remove the old package and add it again.
 
-**0.2.9** is a security update to the HTTP dependency and does not change subscription entitlements. Quota request compatibility mode is off by default and affects quota reads only. Image generation, editing, and video remain off by default; first-time enablement requires risk confirmation, saving, and a restart. This branch retains DeepSeek Harness Core `0.2.1-alpha.3` with host-provided `@earendil-works/pi-ai@1.2.0` (Node 22/24), excludes older host lines, and moves video maintenance to the conversation's Generated videos tab. See [CHANGELOG.md](CHANGELOG.md) for the full update notes.
+**0.2.12** refreshes the settings UI, adds per-session search integration, and applies dependency security updates without changing subscription entitlements. Quota request compatibility mode is off by default and affects quota reads only. Image generation, editing, and video remain off by default; first-time enablement requires risk confirmation, saving, and a restart. This branch retains DeepSeek Harness Core `0.2.1-alpha.3` with host-provided `@earendil-works/pi-ai@1.2.0` (Node 22/24), excludes older host lines, and moves video maintenance to the conversation's Generated videos tab. See [CHANGELOG.md](CHANGELOG.md) for the full update notes.
 
 For a reproducible Git install, the command below pins a reviewed commit. `github:MaRi23333/dsh-grok-kit` without a SHA follows `main` and is not a reproducible pin:
 
@@ -134,14 +154,14 @@ dsh plugin --profile web add github:MaRi23333/dsh-grok-kit#0578aad2ac07a60e664ae
 
 The full SHA fixes the installed source; the npm form follows the stable `latest` release by default.
 
-Open **Settings → xAI Grok**, finish sign-in, then choose `xai-oauth / grok-4.6` or another mainline Grok model currently visible to the account. A model already saved in dsh settings still takes precedence.
+Open **Settings → xAI Grok**, finish sign-in, then choose `xai-oauth / grok-4.7` or another mainline Grok model currently visible to the account. A model already saved in dsh settings still takes precedence.
 
 See [INSTALL.md](INSTALL.md) for installation, migration, removal, and troubleshooting details.
 
 ## Models and tools
 
 - The picker shows only mainline Grok chat models; Imagine, video, embedding, build, and code variants are hidden
-- The default grok-4.6 descriptor uses high reasoning and requests `reasoning.encrypted_content` so encrypted reasoning context can be carried into later turns
+- The default grok-4.7 descriptor uses high reasoning and requests `reasoning.encrypted_content` so encrypted reasoning context can be carried into later turns
 - `grok_imagine` (text-to-image) and `grok_imagine_edit` (image-to-image, reusing the main OAuth session) are off by default and require risk confirmation in Settings to enable. Images are stored in the DSH attachment library and rendered directly in session image cards. Images can be downloaded from the card or exported with host file tools; direct disk writing via `save_path` is no longer supported for either tool
 - DSH's native `web_search` remains in the host tool list, but is removed from an xAI payload with backend search enabled to avoid duplicate tool names
 

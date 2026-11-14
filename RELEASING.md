@@ -27,6 +27,20 @@ Evidence boundaries for releases:
   or contributor with an eligible account (see
   `.github/ISSUE_TEMPLATE/live-testing.md`) before a formal release.
 
+## Development dependency overrides
+
+The `minimatch` overrides are limited to `eslint`, `@eslint/config-array`, and
+`@typescript-eslint/typescript-estree`. These tools still request 10.x, which is
+affected by [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
+The overrides select 11.0.5 for the development toolchain; they do not change the
+plugin's runtime dependencies.
+
+When the upstream tools accept a patched version, remove the corresponding
+override and refresh the lockfile. Verify a frozen install, `npm ls --all`, a
+clean audit, and unchanged lint file coverage and diagnostics before removing
+it. Keep unrelated runtime and build-tool versions locked during security-only
+dependency updates.
+
 ## One-time Trusted Publisher setup
 
 After `publish.yml` exists on the public repository's default branch and the
@@ -52,17 +66,20 @@ npm trust list dsh-grok-kit --json --registry=https://registry.npmjs.org/
 ```
 
 npm may require another browser 2FA flow even for `trust list`. The binding was
-completed on 2026-08-25; its first end-to-end proof will be the next real
-Release-driven npm version and its registry provenance.
+recorded as completed on 2026-08-25. Treat this as setup history, not proof
+for a new candidate: verify the workflow run and registry provenance for each
+release, and inspect the saved binding only when setup changes or fails.
 
 ## 1. Prepare and verify the version
 
 Update `package.json`, `package-lock.json`, version-bearing source constants, and
-committed build artifacts together. Then run:
+committed build artifacts together. `scripts/pack-install-smoke.mjs` reads the
+expected plugin version from the root `package.json`. Then run:
 
 ```sh
 npm ci --ignore-scripts
 npm run check
+npm run lint
 git diff --exit-code -- lib
 npm pack --dry-run --ignore-scripts
 ```
@@ -75,9 +92,10 @@ clean after committing the release candidate.
 Create an **annotated** tag whose name is exactly `v${version}`:
 
 ```sh
-git tag -a v0.1.4 -m "dsh-grok-kit v0.1.4"
+version=$(node -p "require('./package.json').version")
+git tag -a "v$version" -m "dsh-grok-kit v$version"
 git push origin main
-git push origin v0.1.4
+git push origin "v$version"
 ```
 
 Do not use a lightweight tag and never move an existing published tag. The

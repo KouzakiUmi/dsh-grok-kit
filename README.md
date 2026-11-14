@@ -35,7 +35,7 @@
 
 额度使用官方 billing/settings 返回的百分比、周期、套餐及预付余额。REST 缺少使用百分比时会补查一次 gRPC；只有响应完整、状态成功且周期有效时，才按 proto3 隐式零值显示已用 0%／剩余 100%，不能核实时仍保留订阅详情、已用/剩余未知，不冒充无限额度。补查使用独立短超时，失败或补查超时不会抹去已读取的部分数据；整次读取超时、取消和账号校验仍然生效。结果按账号最多缓存 60 秒，已核实用量的缓存不跨有效周期，返回前也会重新校验周期；缺百分比的未缓存读取至多多发一次 gRPC 请求，REST 429 不触发补查。周期有效性依赖本机时钟，时钟偏差可能影响周期判断和隐式零值显示。统一计费标记来自接口，不根据套餐名猜测；仅展示当前登录身份，不汇总不同工作区或席位。本插件不提供 Cursor 登录或其他模型、外部 Agent 的接入。
 
-**0.2.9** 将网络请求依赖 Undici 升级到 `8.12.3`，包含上游安全修复；功能与配置不变，建议更新并重启 DSH。此前的额度读取与网络设置改进见 [CHANGELOG.md](CHANGELOG.md)。
+**0.2.12** 更新开发与测试依赖，修复开发工具链的安全告警。除版本标识外，运行依赖、插件功能和配置格式不变；DSH 0.2.2 原生设置图标及现有账号、搜索和媒体设置保持。
 
 ## 主循环融合搜索
 
@@ -46,6 +46,8 @@
 **主循环融合搜索**则按 [xAI Responses API 的服务端搜索方式](https://docs.x.ai/developers/tools/web-search)，把 `{type:web_search}` 与 `{type:x_search}` 直接放进主 Grok 请求。检索发生在 Think 里，模型能在同一轮推理中使用刚获得的网页和 X 材料；这条路径默认关闭（v0.1.8 起），可在设置页或配置中打开。
 
 为让两类搜索共存，宿主原生 `web_search` 仍保留在 DSH 工具列表中，但会从启用融合搜索的 xAI payload 里移除，避免服务端工具重名；其他模型路由仍可照常使用宿主搜索。
+
+从 0.2.10 起，接入插件可为各会话单独设置搜索开关，明确开启或关闭均可覆盖全局 `backendSearch`；未绑定的 DSH 会话仍使用全局配置。接入插件需支持此接口。
 
 > 开启主循环搜索时，插件会剥掉 xAI 的 `x_keyword_search` 等收尾桩，避免 DSH 再开一轮并把同一篇正文再写一遍。这些名称若仍出现，属于故障诊断路径，不是正常用户体验。
 
@@ -66,12 +68,30 @@
 
 <br><br>
 
-### 账号、模型与代理
+### 设置页：账户、搜索与媒体
+
+以下展示 0.2.10 的新版设置页，分为账户、模型、搜索、媒体和网络五页。
+
+#### 账户与配额
 
 <p align="center">
-  <img src="assets/readme/settings.png" width="620" alt="dsh-grok-kit 设置页：Grok CLI 登录、模型选择与 xAI 专用代理">
+  <img src="assets/readme/settings-account.png" width="900" alt="Grok Kit 账户页：登录状态、订阅剩余配额、套餐、余额、重置时间和刷新配额按钮">
 </p>
-<p align="center"><em>设置页复用 Grok CLI 登录，展示账号可见模型，并按需设置仅对 xAI 生效的网络代理。图中的 <code>127.0.0.1</code> 是本机回环代理示例。</em></p>
+<p align="center"><em>账户页集中展示订阅用量与余额，可手动刷新配额。图中数据是截图时该账号的状态，不代表所有账号的配额或套餐。</em></p>
+
+#### 搜索与连续对话
+
+<p align="center">
+  <img src="assets/readme/settings-search.png" width="840" alt="Grok Kit 搜索页：融合搜索已开启，连续对话已关闭，两项均标注为实验性功能">
+</p>
+<p align="center"><em>分别控制同一轮回答中的 Web / X 融合搜索与连续对话。两项均为实验性功能，默认关闭；图中融合搜索由用户手动开启。</em></p>
+
+#### 图片与视频工具
+
+<p align="center">
+  <img src="assets/readme/settings-media.png" width="840" alt="Grok Kit 媒体页：图片生成和编辑已开启，grok_video 视频工具已关闭">
+</p>
+<p align="center"><em>图片开关同时控制生成与编辑，并显示两项实际状态；视频工具单独设置。媒体能力均为实验性功能，默认关闭，需确认风险后启用；视频还需重启 DSH，实际可用性取决于账号资格与服务端限制。</em></p>
 
 <br><br>
 
@@ -91,7 +111,7 @@
 ### 桌面客户端
 
 1. 打开桌面客户端，在侧栏进入 **插件（Plugins）→ 添加插件（Add plugin）**。
-2. 输入 `dsh-grok-kit@latest` 并安装；需要固定本版时输入 `dsh-grok-kit@0.2.9`。
+2. 输入 `dsh-grok-kit@latest` 并安装；需要固定本版时输入 `dsh-grok-kit@0.2.12`。
 3. 安装完成后点击 **立即启用（Enable now）**。若提示需要重启，通过应用菜单或托盘的 **Quit / 退出** 完整退出后重新打开；仅关闭窗口可能只是隐藏应用。
 4. 在 **设置 → xAI Grok** 中确认插件入口出现，再按账号资格完成登录。
 
@@ -108,10 +128,10 @@ dsh web
 
 如果 Web 进程已经在运行，先停止它，安装后再运行 `dsh web` 并刷新页面。以下命令均用于 Web。
 
-也可以固定安装 0.2.9：
+也可以固定安装 0.2.12：
 
 ```sh
-dsh plugin --profile web add dsh-grok-kit@0.2.9
+dsh plugin --profile web add dsh-grok-kit@0.2.12
 dsh web
 ```
 
@@ -124,7 +144,7 @@ npx @deepseek-ai/dsh@0.2.1-alpha.3 web
 
 如果这个 profile 以前安装的是 GitHub 来源，可先尝试 `dsh plugin --profile web add dsh-grok-kit@latest`；若来源没有切换，先移除旧包再重新添加。
 
-**0.2.9** 为网络依赖安全更新，不改变账号的订阅权限。配额请求兼容模式默认关闭，仅影响额度查询；图片、编辑和视频仍默认关闭，首次开启需确认风险、保存并重启。本分支保留 DeepSeek Harness Core `0.2.1-alpha.3` 与宿主提供的 `@earendil-works/pi-ai@1.2.0`（Node 22/24）适配，不支持旧宿主线，并将视频维护清单移至对话页顶部「已生成的视频」标签。完整变更见 [CHANGELOG.md](CHANGELOG.md)。
+**0.2.12** 包含设置界面刷新、会话搜索接入及依赖安全更新，不改变账号的订阅权限。配额请求兼容模式默认关闭，仅影响额度查询；图片、编辑和视频仍默认关闭，首次开启需确认风险、保存并重启。本分支保留 DeepSeek Harness Core `0.2.1-alpha.3` 与宿主提供的 `@earendil-works/pi-ai@1.2.0`（Node 22/24）适配，不支持旧宿主线，并将视频维护清单移至对话页顶部「已生成的视频」标签。完整变更见 [CHANGELOG.md](CHANGELOG.md)。
 
 需要可复现的 Git 安装时，以下命令固定到审核提交；不带 SHA 的 `github:MaRi23333/dsh-grok-kit` 跟随 `main`，不是可复现锚点：
 
@@ -134,14 +154,14 @@ dsh plugin --profile web add github:MaRi23333/dsh-grok-kit#0578aad2ac07a60e664ae
 
 完整 SHA 会固定安装结果；npm 安装则默认跟随 `latest` 稳定版本。
 
-打开 **设置 → xAI Grok**，完成登录后选择 `xai-oauth / grok-4.6` 或账号当前可见的其他主线 Grok 模型。已经保存在 dsh 设置中的模型仍有更高优先级。
+打开 **设置 → xAI Grok**，完成登录后选择 `xai-oauth / grok-4.7` 或账号当前可见的其他主线 Grok 模型。已经保存在 dsh 设置中的模型仍有更高优先级。
 
 完整的安装、迁移、卸载和故障处理步骤见 [INSTALL.zh.md](INSTALL.zh.md)。
 
 ## 模型与工具
 
 - 模型选择器只展示主线 Grok 聊天模型；Imagine、video、embedding、build/code 变体会被隐藏
-- 默认 grok-4.6 描述符使用 high reasoning，并请求 `reasoning.encrypted_content`，以便后续回合带回加密推理上下文
+- 默认 grok-4.7 描述符使用 high reasoning，并请求 `reasoning.encrypted_content`，以便后续回合带回加密推理上下文
 - `grok_imagine`（文生图）与 `grok_imagine_edit`（图生图，复用主 OAuth session）默认关闭，需在设置页确认风险后开启。图片保存到 DSH 附件库并在会话图片卡片中直接渲染。可从卡片下载，或使用宿主文件工具导出；两工具的 `save_path` 参数均不再支持直接写盘
 - dsh 原生 `web_search` 仍保留在宿主工具列表中，但会从启用 backend search 的 xAI payload 中移除，避免工具重名
 
