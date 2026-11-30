@@ -668,10 +668,6 @@ export function XaiSettings({ t }: XaiOAuthSettingsProps) {
   }
 
   const shared = status.status !== 'loading' && status.sharedGrokAuth === true
-  // Effective media switch positions (draft values): one boolean per switch
-  // row, reused by the checkbox contract and the toggle visuals.
-  const imagesToolOn = optBool(options.imagineTool, false) || optBool(options.editTool, false)
-  const videoToolOn = optBool(options.videoTool, false)
   const label = status.status === 'signed-in'
     ? t(shared ? 'signedInShared' : 'signedIn')
     : status.status === 'loading'

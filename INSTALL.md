@@ -4,11 +4,11 @@
 
 Idempotent runbook for humans and automation agents.
 
-> Branch scope: the Core `0.2.1-alpha.3` compatibility and conversation video-management changes are not published to npm. The npm and upstream Git examples install upstream releases, which retain their own host requirements. For this branch, build a local checkout as described under Development install rather than cloning upstream.
+> Branch scope: the Core `0.2.3-alpha.3` compatibility and conversation video-management changes are not published to npm. The npm and upstream Git examples install upstream releases, which retain their own host requirements. For this branch, build a local checkout as described under Development install rather than cloning upstream.
 
 ## Prerequisites
 
-- The DeepSeek Harness desktop app, or the DSH CLI matching your Web host, with Core **0.2.1-alpha.3** and host-provided `@earendil-works/pi-ai@1.2.0` (Node 22/24; older hosts are unsupported). The host must expose pi-ai to the plugin: it is an optional peer to prevent automatic installation, but required at runtime. Desktop GUI installation does not require `dsh` on PATH
+- The DeepSeek Harness desktop app, or the DSH CLI matching your Web host, with Core **0.2.3-alpha.3** and host-provided `@earendil-works/pi-ai@1.3.0` (Node 22/24; older hosts are unsupported). The host must expose pi-ai to the plugin: it is an optional peer to prevent automatic installation, but required at runtime. Desktop GUI installation does not require `dsh` on PATH
 - An X Subscription or legacy SuperGrok / X Premium account that xAI allows on the OAuth API
 - A browser you can use to approve the device-code login
 
@@ -57,8 +57,8 @@ dsh plugin --profile web add dsh-grok-kit@0.2.13
 If `dsh` is not on PATH, run via pinned `npx`:
 
 ```sh
-npx @deepseek-ai/dsh@0.2.1-alpha.3 plugin --profile web add dsh-grok-kit@latest
-npx @deepseek-ai/dsh@0.2.1-alpha.3 web
+npx @deepseek-ai/dsh@0.2.3-alpha.3 plugin --profile web add dsh-grok-kit@latest
+npx @deepseek-ai/dsh@0.2.3-alpha.3 web
 ```
 
 If this profile already has the GitHub source, explicitly request the latest npm release first:

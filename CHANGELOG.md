@@ -2,14 +2,16 @@
 
 ## 未发布 / Unreleased
 
-- 并入上游 v0.2.10–v0.2.12（设置界面刷新、会话级融合搜索接入、依赖安全更新）。
-- Merged upstream v0.2.10–v0.2.12 (settings UI refresh, per-session fused-search integration, dependency security updates).
+- 并入上游 v0.2.10–v0.2.13（设置界面刷新、会话级融合搜索接入、图片预算参数修复、依赖安全更新）。
+- Merged upstream v0.2.10–v0.2.13 (settings UI refresh, per-session fused-search integration, image-budget fix, dependency security updates).
 - 偏好主线模型更新为 `grok-4.7`（pi-ai 已含完整描述符），视频模型白名单扩至 `grok-imagine-video` / `grok-imagine-video-1.5` / `grok-imagine-video-1.5-lite`。
 - Preferred mainline model updated to `grok-4.7` (full descriptor already in pi-ai); the video model allowlist now accepts `grok-imagine-video`, `grok-imagine-video-1.5` and `grok-imagine-video-1.5-lite`.
-- 宿主目标更新为 Core `0.2.1-alpha.3` / pi-ai `1.2.0`；pi-ai 改为宿主提供的可选 peer，开发依赖单独固定，不再作为插件的直接运行时依赖。移除旧 Provider 强转及已被 Core 移除的空 invariants 服务注册。
-- Target Core `0.2.1-alpha.3` / pi-ai `1.2.0`; pi-ai is now a host-provided optional peer with a separately pinned development dependency, not a direct plugin runtime dependency. Removed the legacy Provider cast and empty registration against Core's removed invariants service.
+- 宿主目标更新为 Core `0.2.3-alpha.3` / pi-ai `1.3.0`（cordis `4.2.0-alpha.2`、schemastery `3.20.0-alpha.2`）；pi-ai 改为宿主提供的可选 peer，开发依赖单独固定，不再作为插件的直接运行时依赖。移除旧 Provider 强转及已被 Core 移除的空 invariants 服务注册。
+- Target Core `0.2.3-alpha.3` / pi-ai `1.3.0` (cordis `4.2.0-alpha.2`, schemastery `3.20.0-alpha.2`); pi-ai is now a host-provided optional peer with a separately pinned development dependency, not a direct plugin runtime dependency. Removed the legacy Provider cast and empty registration against Core's removed invariants service.
 - 视频维护清单移至对话页顶部「已生成的视频」标签，设置页仅保留媒体开关；支持按当前账号清除已完成或全部本地任务，不删除附件、不取消上游生成。
 - Moved video maintenance to the conversation's Generated videos tab, leaving media switches in Settings. Clear finished or all local tasks for the signed-in account without deleting attachments or cancelling upstream generation.
+- 适配新版宿主的已解析档案：图片预算三项由宿主类型提供，每图字节上限改用 `maxImageBytes`；辅助请求 purpose 类型放宽为字符串。清理设置页遗留的未使用变量。
+- Adapt to the host's resolved profile: the three image-budget fields now come from host types and the per-image byte cap uses `maxImageBytes`; the auxiliary-request purpose type is widened to string. Remove unused variables left in the settings page.
 
 ## 0.2.13（2026-11-24）
 

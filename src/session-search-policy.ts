@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
 
-interface SearchRequest { sessionId?: string; purpose?: GenerateOptions['purpose'] }
+interface SearchRequest { sessionId?: string; purpose?: GenerateOptions<string>['purpose'] }
 const requests = new AsyncLocalStorage<SearchRequest>()
 
 export function isAuxiliaryRequest(sessionId: string): boolean {

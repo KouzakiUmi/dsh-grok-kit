@@ -4,7 +4,6 @@ import { PiAiAdapter } from "@deepseek-ai/dsh-llm-pi-ai";
 import { Api, AssistantMessage, AssistantMessageEvent, AuthInteraction, Credential, CredentialInfo, CredentialStore, Model, MutableModels, OAuthCredential, Provider } from "@earendil-works/pi-ai";
 import { Context } from "@deepseek-ai/cordis";
 import { AttachmentStore, FileAttachmentRef, ImageMediaType } from "@deepseek-ai/dsh-attachment";
-//#region src/catalog.d.ts
 declare const XAI_MODELS_URL = "https://api.x.ai/v1/models";
 type CatalogSource = 'live' | 'cache' | 'fallback';
 /**
@@ -41,8 +40,6 @@ declare function preferredXaiOAuthModelFrom(models: readonly {
 declare function filterSelectedChatModelIds(ids: readonly string[]): string[] | undefined;
 /** Fetch the account-visible model ids. Throws a secret-free error on failure. */
 declare function fetchLiveModelIds(accessToken: string, signal?: AbortSignal): Promise<string[]>;
-//#endregion
-//#region src/token-source.d.ts
 /** OAuth-only token source shared by search, chat 401 retry, and Imagine. */
 interface XaiOAuthTokenSource {
   /** Cheap local availability check. Must not refresh or make network calls. */
@@ -60,8 +57,6 @@ interface XaiOAuthTokenSource {
  * bearer coalesce onto one `oauth.refresh` call.
  */
 declare function createXaiOAuthSearchTokenSource(session: XaiOAuthSession): XaiOAuthTokenSource;
-//#endregion
-//#region src/response-chain.d.ts
 /**
  * Client-side bookkeeping for xAI stateful Responses (store + previous_response_id).
  * Fingerprints are hashes of client-originated input items; the search corpus
@@ -108,8 +103,6 @@ declare function applyStatefulContinuation(payload: Record<string, unknown>, opt
 /** File-backed chain store. Writes are fire-and-forget after the in-memory map updates. */
 declare function createFileResponseChainStore(dshHome?: string): ResponseChainStore;
 declare function createMemoryResponseChainStore(initial?: Record<string, ResponseChainRecord>): ResponseChainStore;
-//#endregion
-//#region src/responses.d.ts
 declare const XAI_SERVER_X_SEARCH_REJECT_NAMES: readonly ["x_keyword_search", "x_semantic_search", "x_user_search", "x_thread_fetch"];
 /**
  * Function tools that collide with xAI built-in server-side tool names.
@@ -148,8 +141,6 @@ declare function sanitizeRejectToolEvent(event: AssistantMessageEvent): Assistan
 declare function applyXaiResponsesPayload(payload: unknown, model: Pick<Model<Api>, 'api'>, options: XaiResponsesWrapOptions): unknown;
 /** Wrap a provider's stream / streamSimple. Outer 401 retry, inner onPayload. */
 declare function wrapXaiResponsesProvider(provider: Provider, options: XaiResponsesWrapOptions): Provider;
-//#endregion
-//#region src/store.d.ts
 /** Resolve the legacy dsh-owned OAuth document path. */
 declare function xaiOAuthAuthPath(dshHome?: string): string;
 /**
@@ -200,8 +191,6 @@ declare class XaiOAuthCredentialStore implements CredentialStore {
   modify(providerId: string, fn: (current: Credential | undefined) => Promise<Credential | undefined>): Promise<Credential | undefined>;
   delete(providerId: string): Promise<void>;
 }
-//#endregion
-//#region src/session.d.ts
 /** One process-local owner of the credential and the account model list. */
 declare class XaiOAuthSession {
   readonly store: XaiOAuthCredentialStore;
@@ -259,8 +248,6 @@ declare class XaiOAuthSession {
   logout(): Promise<void>;
   private writeCache;
 }
-//#endregion
-//#region src/adapter.d.ts
 /** Prefer the newest mainline model (grok-4.7) the current list has. */
 declare function preferredXaiOAuthModel(models?: readonly {
   id: string;
@@ -275,8 +262,6 @@ declare function preferredXaiOAuthModel(models?: readonly {
  * for chat, model listing, and the search tools.
  */
 declare function createXaiOAuthAdapter(session: XaiOAuthSession, resolveAttachments: () => AttachmentStore | undefined): PiAiAdapter;
-//#endregion
-//#region src/auth.d.ts
 /** Non-secret login state shown by the launcher. */
 interface XaiOAuthAuthStatus {
   authenticated: boolean;
@@ -293,8 +278,6 @@ declare function xaiOAuthAuthStatus(store?: XaiOAuthCredentialStore): Promise<Xa
 /** Login then refresh the account model list when a session is available. */
 declare function loginXaiOAuthSession(interaction: AuthInteraction, session: XaiOAuthSession): Promise<void>;
 declare function importXaiOAuthSession(session: XaiOAuthSession, filename?: string): Promise<void>;
-//#endregion
-//#region src/options.d.ts
 /**
  * Plugin-owned runtime options UI: persisted overrides for the optional
  * Config keys. Precedence per key: explicit stored value (settings page) >
@@ -355,8 +338,6 @@ declare function mergePluginOptions(config: Record<string, unknown>, stored: Sto
  * else schema defaults (including nestedSearchTools = !backendSearch).
  */
 declare function presentPluginOptions(cordis: Record<string, unknown>, stored: StoredPluginOptions): PresentedPluginOptions;
-//#endregion
-//#region src/auth-routes.d.ts
 declare const XAI_OAUTH_AUTH_STATUS_PATH = "/plugins/dsh-grok-kit/auth/status";
 declare const XAI_OAUTH_AUTH_LOGIN_PATH = "/plugins/dsh-grok-kit/auth/login";
 declare const XAI_OAUTH_AUTH_IMPORT_PATH = "/plugins/dsh-grok-kit/auth/import";
@@ -397,8 +378,6 @@ interface LoginChallenge {
 }
 /** Register the plugin-owned OAuth routes when the Web server is composed. */
 declare function registerXaiOAuthAuthRoutes(ctx: Context, session: XaiOAuthSession, cordisConfig?: Record<string, unknown>, onAccountChange?: () => void, onNetworkChange?: () => void): void;
-//#endregion
-//#region src/grok-import.d.ts
 /** Same client id pi-ai / Grok CLI use for the device-code grant. */
 declare const GROK_XAI_CLIENT_ID = "b1a00492-073a-47ea-816f-4c329264a828";
 declare const GROK_XAI_SLOT_KEY = "https://auth.x.ai::b1a00492-073a-47ea-816f-4c329264a828";
@@ -425,8 +404,6 @@ declare function parseGrokAuthDocument(text: string, filename: string): OAuthCre
 declare function probeGrokAuth(filename?: string): Promise<GrokImportProbe>;
 /** Copy Grok CLI tokens into the store. No-op write when the store already is that file. */
 declare function importGrokAuth(store: XaiOAuthCredentialStore, filename?: string): Promise<OAuthCredential>;
-//#endregion
-//#region src/ids.d.ts
 /** pi-ai provider id used by login, refresh, and the credential store. */
 declare const XAI_PI_PROVIDER = "xai";
 /** Harness LLM route. Distinct from the catalog `xai` API-key route. */
@@ -439,8 +416,6 @@ declare const PREFERRED_XAI_OAUTH_MODEL = "grok-4.7";
 declare const DEFAULT_XAI_OAUTH_MODEL = "grok-4.5";
 /** Provider idle ceiling used by the composite route. */
 declare const XAI_OAUTH_STREAM_IDLE_TIMEOUT_MS = 300000;
-//#endregion
-//#region src/imagine.d.ts
 declare const XAI_IMAGES_URL = "https://api.x.ai/v1/images/generations";
 declare const DEFAULT_IMAGINE_MODEL = "grok-imagine-image-2.0";
 declare function sniffImageMediaType(bytes: Uint8Array): ImageMediaType | undefined;
@@ -454,8 +429,6 @@ interface GrokImagineOptions {
   enabled?: () => boolean;
 }
 declare function applyGrokImagineTool(ctx: Context, options: GrokImagineOptions): void;
-//#endregion
-//#region src/imagine-edit.d.ts
 interface GrokImagineEditOptions {
   tokens: XaiOAuthTokenSource;
   session: XaiOAuthSession;
@@ -472,8 +445,6 @@ interface GrokImagineEditOptions {
 }
 /** Register grok_imagine_edit. Independent of imagineTool: either may be off. */
 declare function applyGrokImagineEditTool(ctx: Context, options: GrokImagineEditOptions): void;
-//#endregion
-//#region src/imagine-edit-core.d.ts
 /** xAI image-edit endpoint (sibling of the generations endpoint in imagine.ts). */
 declare const XAI_IMAGES_EDIT_URL = "https://api.x.ai/v1/images/edits";
 /** Same default/fallback model choice as the generations path. */
@@ -619,12 +590,8 @@ declare function runImageEdit(options: RunImageEditOptions): Promise<EditSaveRes
   sourceCount: number;
   requestBodyKeys: string[];
 }>;
-//#endregion
-//#region src/redact.d.ts
 /** Remove token-like strings from an external OAuth diagnostic. */
 declare function safeMessage(error: unknown): string;
-//#endregion
-//#region src/proxy.d.ts
 /** Absolute path of the plugin-owned proxy setting file. */
 declare function xaiProxyPath(dshHome?: string): string;
 declare function readStoredProxyUrl(): string;
@@ -654,8 +621,6 @@ declare function resolveXaiProxyUrl(configUrl?: string): string;
  * Returns the effective URL, '' when unset/invalid.
  */
 declare function applyXaiProxy(configUrl?: string): string;
-//#endregion
-//#region src/search.d.ts
 declare const XAI_SEARCH_TOOLS: readonly ["web_search", "x_search"];
 type XaiSearchTool = typeof XAI_SEARCH_TOOLS[number];
 declare const XAI_RESPONSES_URL = "https://api.x.ai/v1/responses";
@@ -718,8 +683,6 @@ declare class XaiOAuthSearchProvider {
   private request;
   search(request: SearchRequest, signal?: AbortSignal): Promise<SearchResult>;
 }
-//#endregion
-//#region src/video-core.d.ts
 type VideoTaskState = 'pending' | 'downloading' | 'done' | 'failed' | 'interrupted' | 'submission-unknown';
 /** Safe-to-JSON task summary: no tokens, no remote URLs, no request ids. */
 interface VideoTaskResult {
@@ -818,8 +781,6 @@ declare class VideoTaskManager {
   /** Best-effort interrupted mark used on cancellation paths (an identity switch just drops it). */
   private markInterruptedQuietly;
 }
-//#endregion
-//#region src/video-tools.d.ts
 interface GrokVideoToolOptions {
   manager: VideoTaskManager;
   /** Current effective local media switch, including calls from old cards. */
@@ -830,8 +791,6 @@ interface GrokVideoToolOptions {
  * (feature-flagged there); this layer only adapts tool IO.
  */
 declare function applyGrokVideoTools(ctx: Context, options: GrokVideoToolOptions): void;
-//#endregion
-//#region src/capabilities.d.ts
 /** Features reported by the capabilities snapshot. */
 type CapabilityFeatureId = 'video' | 'voice' | 'code' | 'image-generation';
 /** What the plugin observed for one feature. */
@@ -888,8 +847,6 @@ declare class CapabilityTracker {
    */
   snapshot(videoEnabled: boolean): CapabilitySnapshot;
 }
-//#endregion
-//#region src/capability-routes.d.ts
 interface GrokCapabilityRouteOptions {
   tracker: CapabilityTracker;
   videoEnabled: boolean | (() => boolean);
@@ -908,15 +865,11 @@ interface GrokCapabilityRouteOptions {
   clear: (scope: 'done' | 'all') => Promise<number>;
 }
 declare function registerGrokCapabilityRoutes(ctx: Context, options: GrokCapabilityRouteOptions): void;
-//#endregion
-//#region src/video-config.d.ts
 /** Opt-in video defaults shared by host configuration and settings presentation. */
 /** Browser-safe shared route contract; no host imports are needed by the client. */
 declare const GROK_VIDEO_FILE_PATH = "/plugins/dsh-grok-kit/video/file";
 declare const DEFAULT_VIDEO_MODEL = "grok-imagine-video-1.5";
 declare const DEFAULT_VIDEO_MAX_BYTES: number;
-//#endregion
-//#region src/video-file-route.d.ts
 interface DownloadTask {
   taskId: string;
   state: string;
@@ -930,8 +883,6 @@ interface VideoFileRouteOptions {
   maxBytes?: number;
 }
 declare function registerGrokVideoFileRoute(ctx: Context, options: VideoFileRouteOptions): void;
-//#endregion
-//#region src/lock-rescue.d.ts
 /**
  * Writer-lock helpers. Supplementary plugin-level stale-lock recovery is
  * intentionally a no-op: any check-then-rename/rm on a path cannot bind
@@ -953,8 +904,6 @@ declare function isPidAlive(pid: number): boolean | undefined;
  * official atomic-write protocol in the store. Returns `undefined` always.
  */
 declare function breakStaleWriterLock(_lockPath: string): Promise<number | undefined>;
-//#endregion
-//#region src/tools.d.ts
 /** Default upper bound on returned sources per call. */
 declare const DEFAULT_SEARCH_MAX_RESULTS = 8;
 /** Cooperative budget for `grok_web_search` (xAI web_search measured ~5-12s). */
@@ -986,8 +935,6 @@ declare function applyGrokSearchTools(ctx: Context, options: GrokSearchToolOptio
 declare function applyXaiServerSearchRejectTools(ctx: Context): void;
 /** Enforce the consumer-side source cap, mirroring the ctx.web seam contract. */
 declare function capSources(result: SearchResult, maxResults: number): SearchResult;
-//#endregion
-//#region src/index.d.ts
 /**
  * Stable Cordis plugin name. Deliberately UNIQUE vs the old dsh-xai bundle:
  * dsh-xai also inserts `id: llm-xai-oauth`, so sharing that id would make the
@@ -1056,5 +1003,4 @@ declare function resolveNestedSearchTools(config: Config): {
 declare function resolveStatefulResponses(config: Config): boolean;
 /** Register the xai-oauth LLM route, OAuth routes, Imagine, and search wiring. */
 declare function apply(ctx: Context, config: Config): void;
-//#endregion
 export { type CapabilityFeatureState, type CapabilityObservation, type CapabilitySnapshot, CapabilityTracker, type CatalogSource, Config, DEFAULT_EDIT_MODEL, DEFAULT_IMAGINE_MODEL, DEFAULT_SEARCH_MAX_RESULTS, DEFAULT_VIDEO_MAX_BYTES, DEFAULT_VIDEO_MODEL, DEFAULT_WEB_SEARCH_TIMEOUT_MS, DEFAULT_XAI_OAUTH_MODEL, DEFAULT_XAI_SEARCH_MODEL, DEFAULT_X_SEARCH_TIMEOUT_MS, MAX_N as EDIT_MAX_N, type EffectivePluginOptions, GROK_46_MODEL, GROK_VIDEO_FILE_PATH, GROK_XAI_CLIENT_ID, GROK_XAI_SLOT_KEY, type GrokImportProbe, type LoginChallenge, type OptionValueSource, PREFERRED_XAI_OAUTH_MODEL, type PresentedPluginOptions, type ResponseChainRecord, type ResponseChainStore, type SearchRequest, type SearchResult, type SearchSource, type StoredPluginOptions, type VideoSourceContext, VideoTaskManager, type VideoTaskManagerOptions, type VideoTaskResult, type VideoTaskState, XAI_BUILTIN_SEARCH_FUNCTION_NAMES, XAI_IMAGES_EDIT_URL, XAI_IMAGES_URL, XAI_MODELS_URL, XAI_OAUTH_AUTH_FILENAME, XAI_OAUTH_AUTH_IMPORT_PATH, XAI_OAUTH_AUTH_LOGIN_PATH, XAI_OAUTH_AUTH_LOGOUT_PATH, XAI_OAUTH_AUTH_MODELS_PATH, XAI_OAUTH_AUTH_OPTIONS_PATH, XAI_OAUTH_AUTH_PROXY_PATH, XAI_OAUTH_AUTH_STATUS_PATH, XAI_OAUTH_ROUTE, XAI_OAUTH_STREAM_IDLE_TIMEOUT_MS, XAI_PI_PROVIDER, XAI_RESPONSES_URL, XAI_SERVER_X_SEARCH_REJECT_NAMES, type XaiOAuthAuthStatus, XaiOAuthCredentialStore, XaiOAuthSearchError, XaiOAuthSearchProvider, XaiOAuthSession, type XaiOAuthTokenSource, type XaiOAuthWebAuthStatus, type XaiResponsesWrapOptions, type XaiSearchTool, alignExtension, apply, applyGrokImagineEditTool, applyGrokImagineTool, applyGrokSearchTools, applyGrokVideoTools, applyStatefulContinuation, applyXaiProxy, applyXaiResponsesPayload, applyXaiServerSearchRejectTools, breakStaleWriterLock, buildEditRequestBody, buildSearchToolPayload, capSources, catalogModels, clientInputDelta, createFileResponseChainStore, createMemoryResponseChainStore, createXaiOAuthAdapter, createXaiOAuthSearchTokenSource, decodeFirstImage, extensionFor as editExtensionFor, extractClientInputItems, extractModelIds, fetchLiveModelIds, filterSelectedChatModelIds, fingerprintInputItem, formatGrokSearchOutput, grokAuthPath, imagineModelId, importGrokAuth, importXaiOAuthFromGrok, importXaiOAuthSession, includeForSearchTool, inject, installXaiFetchHook, isClientOriginatedInputItem, isComposerChatModel, isGrokAuthDocument, isGrokAuthPath, isPidAlive, isPreviousResponseError, isToolOutputInputItem, isUserInputItem, lockPathForAuthFile, loginXaiOAuth, loginXaiOAuthSession, logoutXaiOAuth, mapXaiSearchResponse, materializeLiveModel, mergeLiveCatalog, mergePluginOptions, name, normalizeDataImageUri, optionsPath, parseAttachmentSpec, parseGrokAuthDocument, parseGrokWebSearchArgs, parseLockPid, parseXSearchArgs, preferredXaiOAuthModel, preferredXaiOAuthModelFrom, presentPluginOptions, probeGrokAuth, readStoredOptions, readStoredProxyUrl, registerGrokCapabilityRoutes, registerGrokVideoFileRoute, registerXaiOAuthAuthRoutes, removeGrokAuthSlot, resolveImageSources, resolveNestedSearchTools, resolveStatefulResponses, resolveXaiOAuthStorePath, resolveXaiProxyUrl, runImageEdit, safeDetail, safeMessage, sanitizeRejectToolEvent, sanitizeStoredOptions, setXaiProxyUrl, sniffEditableImageMediaType, sniffImageMediaType, stripRejectToolCalls, wrapXaiResponsesProvider, writeGrokAuthDocument, writeStoredOptions, writeStoredProxyUrl, xaiOAuthAuthPath, xaiOAuthAuthStatus, xaiProxyPath };

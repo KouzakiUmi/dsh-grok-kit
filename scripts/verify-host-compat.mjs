@@ -11,7 +11,7 @@
  * profile, so a logged-out stub session is enough. Network is used only by
  * the scratch `npm install` itself.
  *
- * Usage: node scripts/verify-host-compat.mjs [0.2.1-alpha.3]
+ * Usage: node scripts/verify-host-compat.mjs [0.2.3-alpha.3]
  * Requires `npm run build` (or a committed lib/) first.
  */
 import { execFileSync } from 'node:child_process'
@@ -58,7 +58,7 @@ function run(file, args, opts = {}) {
   return execFileSync(file, args, { encoding: 'utf8', shell, ...opts })
 }
 
-const requested = process.argv[2] ?? '0.2.1-alpha.3'
+const requested = process.argv[2] ?? '0.2.3-alpha.3'
 const set = HOST_SETS[requested]
 if (set === undefined) {
   console.error(`verify-host-compat: unknown host set "${requested}" (known: ${Object.keys(HOST_SETS).join(', ')})`)

@@ -8,14 +8,14 @@ import * as invariant from '../src/invariant.ts'
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
 describe('desktop host dependency contract', () => {
-  it('uses host-provided pi-ai >=1.2.0 without installing a plugin-owned copy', () => {
+  it('uses host-provided pi-ai >=1.3.0 without installing a plugin-owned copy', () => {
     expect(manifest.dependencies).not.toHaveProperty('@earendil-works/pi-ai')
-    // The peer range opens above the tested 1.2.0 lower bound; the plugin
-    // still installs no pi-ai of its own and the dev pin follows the peer.
-    expect(manifest.peerDependencies['@earendil-works/pi-ai']).toBe('>=1.2.0')
+    // The peer range opens above the tested 1.3.0 lower bound; the plugin
+    // still installs no pi-ai of its own and the dev pin matches the host's exact pi-ai.
+    expect(manifest.peerDependencies['@earendil-works/pi-ai']).toBe('>=1.3.0')
     expect(manifest.peerDependenciesMeta['@earendil-works/pi-ai']).toEqual({ optional: true })
-    expect(manifest.devDependencies['@earendil-works/pi-ai']).toBe('>=1.2.0')
-    expect(manifest.devDependencies['@deepseek-ai/dsh-llm-pi-ai']).toBe('0.2.1-alpha.3')
+    expect(manifest.devDependencies['@earendil-works/pi-ai']).toBe('1.3.0')
+    expect(manifest.devDependencies['@deepseek-ai/dsh-llm-pi-ai']).toBe('0.2.3-alpha.3')
   })
 
   it('keeps the legacy invariant entry inert without the removed service', async () => {
