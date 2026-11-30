@@ -26,10 +26,18 @@ import { withSearchRequest } from './session-search-policy.ts'
 
 /** Host defaults for the dsh-llm-pi-ai image budget (see its config schema). */
 const MAX_REQUEST_IMAGE_BYTES = 20 * 1024 * 1024
+const MAX_REQUEST_IMAGES = 50
+const IMAGE_OFFLOAD_COUNT_QUANTUM = 10
+const REQUEST_IMAGE_BUDGET_COUNT = 20
 const REQUEST_IMAGE_PIXEL_BUDGET = 2048 * 2048
 const REQUEST_IMAGE_MAX_BYTES = 1024 * 1024
 
-type ResolvedProfile = ResolvedPiAiProviderProfile
+/** Image defaults read by newer hosts when bypassing their profile resolver. */
+type ResolvedProfile = ResolvedPiAiProviderProfile & {
+  maxRequestImages: number
+  imageOffloadCountQuantum: number
+  requestImageBudgetCount: number
+}
 
 /** Minimal pi-ai AuthContext over the host process environment and filesystem. */
 function hostAuthContext(): AuthContext {
@@ -74,6 +82,9 @@ export function createXaiOAuthAdapter(
         piProvider,
         reasoning: 'high',
         maxRequestImageBytes: MAX_REQUEST_IMAGE_BYTES,
+        maxRequestImages: MAX_REQUEST_IMAGES,
+        imageOffloadCountQuantum: IMAGE_OFFLOAD_COUNT_QUANTUM,
+        requestImageBudgetCount: REQUEST_IMAGE_BUDGET_COUNT,
         requestImagePixelBudget: REQUEST_IMAGE_PIXEL_BUDGET,
         requestImageMaxBytes: REQUEST_IMAGE_MAX_BYTES,
       }]])

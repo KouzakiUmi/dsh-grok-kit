@@ -11,6 +11,15 @@
 - 视频维护清单移至对话页顶部「已生成的视频」标签，设置页仅保留媒体开关；支持按当前账号清除已完成或全部本地任务，不删除附件、不取消上游生成。
 - Moved video maintenance to the conversation's Generated videos tab, leaving media switches in Settings. Clear finished or all local tasks for the signed-in account without deleting attachments or cancelling upstream generation.
 
+## 0.2.13（2026-11-24）
+
+- 补齐新版 DSH 所需的图片预算参数，修复 Grok 对话附图时可能出现的图片大小错误。
+- 自动标题和摘要不再读写主对话的融合搜索接续记录。融合搜索接续默认关闭。
+- 精简账号页配额说明，保留用量、剩余额度、套餐、余额和手动刷新。
+- Fix an image-size error in Grok chats on newer DSH builds by supplying the host’s image-budget parameters.
+- Keep automatic titles and summaries out of the main conversation’s fused search continuation. Continuation is off by default.
+- Simplify the account quota panel while keeping usage, remaining allowance, plan, balance, and manual refresh.
+
 ## 0.2.12（2026-11-12）
 
 - 更新 Vitest 与 fast-uri，并为三个开发工具依赖定向覆盖 minimatch 11.0.5，修复开发依赖安全问题。运行依赖与功能行为不变。
@@ -31,7 +40,6 @@
 - 新增按会话覆盖融合搜索的接入接口；辅助调用不继承对话搜索许可，切换搜索方式时重新回放会话。
 - 锁文件中的 Zod 从 4.6.5 更新至 4.6.7，修复上游资源耗尽漏洞；订阅权限与媒体风险确认不变。
 - Refresh the five-tab settings UI, add per-session fused-search integration, and update the locked Zod version to 4.6.7. Subscription entitlements and media risk confirmations are unchanged.
->>>>>>> upstream/main
 
 ## 0.2.9（2026-10-22）
 
